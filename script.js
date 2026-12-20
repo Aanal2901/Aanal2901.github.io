@@ -19,110 +19,67 @@
   window.addEventListener('hashchange', openTarget);
 })();
 
-// Homepage hero: event-camera rendering of the name
+// Contact page: copy the email address, and open a pre-filled email
 (() => {
-  const box = document.getElementById('sensor');
-  if (!box) return;
-  const cv = document.getElementById('events');
-  const ctx = cv.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NAME = 'Aanal Sonara';
-  let W, H, dpr, edges = [], colors = {};
-  let vx = 1, vy = 0.35, t = 0, lastMove = 0;
-
-  function readColors() {
-    const s = getComputedStyle(document.documentElement);
-    colors.bg = s.getPropertyValue('--bg').trim();
-    colors.on = s.getPropertyValue('--on').trim();
-    colors.off = s.getPropertyValue('--off').trim();
-  }
-
-  // Render the name off-screen, keep pixels on its outline with their gradient direction.
-  function buildEdges() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const r = box.getBoundingClientRect();
-    W = Math.round(r.width * dpr); H = Math.round(r.height * dpr);
-    cv.width = W; cv.height = H;
-    const h1 = box.querySelector('h1');
-    const fs = parseFloat(getComputedStyle(h1).fontSize) * dpr;
-    const off = document.createElement('canvas');
-    off.width = W; off.height = H;
-    const o = off.getContext('2d');
-    o.font = `800 ${fs}px "Schibsted Grotesk", system-ui, sans-serif`;
-    if (o.letterSpacing !== undefined) o.letterSpacing = `${-0.03 * fs}px`;
-    o.textBaseline = 'middle';
-    o.fillStyle = '#000';
-    o.fillText(NAME, 0, H / 2);
-    const a = o.getImageData(0, 0, W, H).data;
-    const A = (x, y) => a[(y * W + x) * 4 + 3];
-    edges = [];
-    const step = dpr > 1 ? 2 : 1;
-    for (let y = 1; y < H - 1; y += step) {
-      for (let x = 1; x < W - 1; x += step) {
-        const gx = A(x + 1, y) - A(x - 1, y);
-        const gy = A(x, y + 1) - A(x, y - 1);
-        const m = Math.hypot(gx, gy);
-        if (m > 60) edges.push(x, y, gx / m, gy / m);
+  const copy = document.getElementById('copy-email');
+  if (copy) {
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.email);
+        copy.textContent = 'Copied';
+      } catch (e) {
+        copy.textContent = 'Copy failed: select the address instead';
       }
-    }
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(0, 0, W, H);
+      setTimeout(() => { copy.textContent = 'Copy email'; }, 2500);
+    });
   }
-
-  // One sensor tick: edges fire in proportion to how much they face the motion.
-  function tick(n, fade) {
-    if (fade) { ctx.globalAlpha = fade; ctx.fillStyle = colors.bg; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-    const sz = Math.max(1.5, dpr * 1.6);
-    const count = edges.length / 4;
-    if (!count) return;
-    for (let i = 0; i < n; i++) {
-      const k = (Math.random() * count | 0) * 4;
-      const d = edges[k + 2] * vx + edges[k + 3] * vy;
-      if (Math.random() > Math.abs(d)) continue;
-      ctx.fillStyle = d > 0 ? colors.on : colors.off;
-      ctx.fillRect(edges[k] + (Math.random() - 0.5) * 2 * dpr, edges[k + 1] + (Math.random() - 0.5) * 2 * dpr, sz, sz);
-    }
-    // sparse background noise, as on a real sensor
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = Math.random() < 0.5 ? colors.on : colors.off;
-      ctx.globalAlpha = 0.35;
-      ctx.fillRect(Math.random() * W, Math.random() * H, sz, sz);
-      ctx.globalAlpha = 1;
-    }
+  const form = document.getElementById('contact-form');
+  if (form) {
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = form.elements.name.value.trim();
+      const from = form.elements.from.value.trim();
+      const msg = form.elements.message.value.trim();
+      const subject = name ? `Message from ${name} via your website` : 'Message via your website';
+      const sign = [name, from].filter(Boolean).join(', ');
+      const body = msg + (sign ? `\n\n${sign}` : '');
+      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
   }
+})();
 
-  function loop(now) {
-    // drift slowly unless the visitor is steering
-    if (now - lastMove > 1200) {
-      t += 0.004;
-      vx += (Math.cos(t) - vx) * 0.02;
-      vy += (Math.sin(t * 1.3) * 0.8 - vy) * 0.02;
+// CV page: draw each page of the PDF so it shows on every browser, phones included
+(() => {
+  const box = document.getElementById('cv-pages');
+  if (!box) return;
+  const src = box.dataset.src;
+  const fail = () => {
+    box.innerHTML = `<p class="cv-status">The CV couldn't be shown here. <a href="${src}" target="_blank" rel="noopener">Open the PDF</a> instead.</p>`;
+  };
+  if (!window.pdfjsLib) { fail(); return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
+  let doc;
+  const render = async () => {
+    const width = box.clientWidth;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const canvases = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const base = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: (width / base.width) * dpr });
+      const c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      c.setAttribute('role', 'img');
+      c.setAttribute('aria-label', `CV page ${n} of ${doc.numPages}`);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      canvases.push(c);
     }
-    tick(2600, 0.14);
-    requestAnimationFrame(loop);
-  }
-
-  function start() {
-    readColors();
-    buildEdges();
-    if (!edges.length) return;              // leave the plain heading visible
-    document.documentElement.classList.add('js-live');
-    if (reduce) { for (let i = 0; i < 4; i++) tick(9000, 0); return; }
-    requestAnimationFrame(loop);
-  }
-
-  let px = null, py = null;
-  window.addEventListener('pointermove', e => {
-    if (px !== null) {
-      const dx = e.clientX - px, dy = e.clientY - py, m = Math.hypot(dx, dy);
-      if (m > 1) { vx = dx / m; vy = dy / m; lastMove = performance.now(); }
-    }
-    px = e.clientX; py = e.clientY;
-  }, { passive: true });
-
-  let rt;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { buildEdges(); if (reduce) for (let i = 0; i < 4; i++) tick(9000, 0); }, 150); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); buildEdges(); });
-
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+    box.replaceChildren(...canvases);
+  };
+  pdfjsLib.getDocument(src).promise.then(d => { doc = d; return render(); }).catch(fail);
+  let last = box.clientWidth, t;
+  window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { if (doc && Math.abs(box.clientWidth - last) > 40) { last = box.clientWidth; render(); } }, 250);
+  });
 })();

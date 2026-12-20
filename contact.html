@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | Aanal Sonara</title>
+<meta name="description" content="Contact Aanal Sonara.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topbar" aria-label="Site">
+    <a class="home" href="index.html">Aanal Sonara</a>
+    <details class="menu">
+      <summary>Explore</summary>
+      <ul>
+        <li><a href="masters.html">Master's<span>2027</span></a></li>
+        <li><a href="experience.html">Professional Experience</a></li>
+        <li><a href="undergrad.html">Undergrad<span>2023</span></a></li>
+        <li><a href="side-quests.html">Side quests</a></li>
+        <li class="sep" role="separator"></li>
+        <li><a href="cv.html">CV</a></li>
+        <li><a href="contact.html" aria-current="page">Contact</a></li>
+      </ul>
+    </details>
+  </nav>
+  <main>
+  <header class="page-head">
+    <h1>Contact</h1>
+  </header>
+
+  <section aria-labelledby="c-email">
+    <h2 id="c-email">Email</h2>
+    <p class="contact-email">
+      <a href="mailto:sonara.aanal@gmail.com">sonara.aanal@gmail.com</a>
+      <button class="btn" type="button" id="copy-email" data-email="sonara.aanal@gmail.com">Copy email</button>
+    </p>
+    <p class="note">I'm also on <a href="https://www.linkedin.com/in/aanal-sonara/">LinkedIn</a>.</p>
+  </section>
+
+  <section aria-labelledby="c-message">
+    <h2 id="c-message">Send a message</h2>
+    <form class="contact-form" id="contact-form" data-to="sonara.aanal@gmail.com">
+      <label>Your name
+        <input name="name" type="text" autocomplete="name" required>
+      </label>
+      <label>Your email
+        <input name="from" type="email" autocomplete="email" required>
+      </label>
+      <label>Message
+        <textarea name="message" required></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">Open in your email app</button>
+        <p class="hint">Opens your email app with this message ready to send to me.</p>
+      </div>
+    </form>
+  </section>
+  </main>
+  <footer>
+    <a href="mailto:sonara.aanal@gmail.com">sonara.aanal@gmail.com</a>
+    <a href="https://www.linkedin.com/in/aanal-sonara/">LinkedIn</a>
+    <a href="https://github.com/Aanal2901">GitHub</a>
+    <span>Updated December 2026</span>
+  </footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

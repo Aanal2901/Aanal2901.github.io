@@ -10,10 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="home-page">
 <div class="wrap">
   <nav class="topbar" aria-label="Site">
-    <a class="home" href="index.html">Aanal Sonara</a>
     <details class="menu">
       <summary>Explore</summary>
       <ul>
@@ -21,25 +20,23 @@
         <li><a href="experience.html">Professional Experience</a></li>
         <li><a href="undergrad.html">Undergrad<span>2023</span></a></li>
         <li><a href="side-quests.html">Side quests</a></li>
+        <li class="sep" role="separator"></li>
+        <li><a href="cv.html">CV</a></li>
+        <li><a href="contact.html">Contact</a></li>
       </ul>
     </details>
   </nav>
   <main>
-  <header class="hero">
-    <div class="sensor" id="sensor">
-      <canvas id="events" aria-hidden="true"></canvas>
+  <header class="about">
+    <div>
       <h1>Aanal Sonara</h1>
+      <p>I am a second-year MS Robotics student at the <a href="https://www.upenn.edu">University of Pennsylvania</a>, working with <a href="https://pratikac.github.io">Prof. Pratik Chaudhari</a> at the <a href="https://www.grasp.upenn.edu">GRASP Lab</a>. My research is on perception for robots that run on real hardware: visual and event-based SLAM, 3D reconstruction, and real-time detection and tracking on edge computers. Recent work includes <a href="masters.html#deep-event-slam">Deep Event SLAM</a>, <a href="experience.html#skydio">open-vocabulary tracking for drones</a> and <a href="masters.html#f1tenth">RL-based overtaking for autonomous racing</a>.</p>
+      <p>Before Penn, I spent two years in industry: at <a href="experience.html#ideaforge">IdeaForge Technology</a> I built day-and-night visual SLAM for GNSS-denied UAVs, and at <a href="experience.html#enphase">Enphase Energy</a> I was a systems engineer. I have also interned at <a href="experience.html#skydio">Skydio</a> and at <a href="experience.html#sony">Sony</a> in Tokyo. I received my B.Tech in Electrical Engineering from <a href="undergrad.html">IIT Bombay</a>, where I was Overall Coordinator of <a href="undergrad.html#umic-oc">UMIC</a>, the student team building autonomous drones and cars.</p>
+      <p class="home-links">
+        <a href="https://scholar.google.com/citations?user=hJVgYkEAAAAJ&amp;hl=en">Google Scholar</a><span class="sep" aria-hidden="true">/</span><a href="https://www.linkedin.com/in/aanal-sonara/">LinkedIn</a><span class="sep" aria-hidden="true">/</span><a href="https://github.com/Aanal2901">GitHub</a>
+      </p>
     </div>
-
-    <p class="intro">MS Robotics student at the University of Pennsylvania, working with Prof. Pratik Chaudhari at GRASP on event-camera SLAM. Previously at Skydio, IdeaForge Technology and Sony.</p>
-    <p class="links">
-      <a href="mailto:sonara.aanal@gmail.com">sonara.aanal@gmail.com</a>
-      <a href="https://www.linkedin.com/in/aanal-sonara/">LinkedIn</a>
-      <a href="https://github.com/Aanal2901">GitHub</a>
-      <a href="https://scholar.google.com/citations?user=hJVgYkEAAAAJ&amp;hl=en">Google Scholar</a>
-      <a href="Aanal_MS_Robotics_AI_Vision_CV-1.pdf" target="_blank" rel="noopener">View CV</a>
-      <a href="Aanal_MS_Robotics_AI_Vision_CV-1.pdf" download="Aanal_Sonara_CV.pdf">Download CV (PDF)</a>
-    </p>
+    <div class="portrait" aria-hidden="true"></div>
   </header>
 
   <section aria-labelledby="highlights">
@@ -82,7 +79,7 @@
     <a href="mailto:sonara.aanal@gmail.com">sonara.aanal@gmail.com</a>
     <a href="https://www.linkedin.com/in/aanal-sonara/">LinkedIn</a>
     <a href="https://github.com/Aanal2901">GitHub</a>
-    <span>Updated October 2026</span>
+    <span>Updated December 2026</span>
   </footer>
 </div>
 <script src="script.js"></script>
