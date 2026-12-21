@@ -169,16 +169,6 @@ h2 {
 .card-media figcaption { color: var(--muted); font-size: 0.8125rem; margin-top: 0.3rem; }
 .card-links { margin-top: 1rem; display: flex; gap: 1.25rem; font-weight: 500; }
 
-/* CV page */
-.page-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0 0; font-size: 0.9375rem; }
-.cv-pages { margin-top: 1.5rem; display: grid; gap: 1rem; }
-.cv-pages canvas {
-  display: block; width: 100%; height: auto; background: #fff;
-  border: 1px solid var(--rule); border-radius: 6px;
-  box-shadow: 0 2px 10px rgba(16, 21, 30, 0.06);
-}
-.cv-status { color: var(--muted); }
-
 /* Contact page */
 .contact-email { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin: 0.5rem 0 0; }
 .contact-email a { font-size: 1.25rem; font-weight: 500; }
@@ -200,6 +190,8 @@ h2 {
 .contact-form textarea { min-height: 9rem; resize: vertical; }
 .contact-form input:focus, .contact-form textarea:focus { outline: 2px solid var(--on); outline-offset: 1px; border-color: var(--on); }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.btn:disabled { opacity: 0.6; cursor: default; }
 .hint { color: var(--muted); font-size: 0.875rem; margin: 0; }
 
 .note { color: var(--muted); }

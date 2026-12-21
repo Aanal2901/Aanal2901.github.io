@@ -19,7 +19,7 @@
   window.addEventListener('hashchange', openTarget);
 })();
 
-// Contact page: copy the email address, and open a pre-filled email
+// Contact page: copy the email address, and send the message form through FormSubmit
 (() => {
   const copy = document.getElementById('copy-email');
   if (copy) {
@@ -35,51 +35,31 @@
   }
   const form = document.getElementById('contact-form');
   if (form) {
-    form.addEventListener('submit', e => {
+    const status = document.getElementById('form-status');
+    const button = form.querySelector('button[type=submit]');
+    if (location.hash === '#sent') status.textContent = 'Message sent. Thank you!';
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      const name = form.elements.name.value.trim();
-      const from = form.elements.from.value.trim();
-      const msg = form.elements.message.value.trim();
-      const subject = name ? `Message from ${name} via your website` : 'Message via your website';
-      const sign = [name, from].filter(Boolean).join(', ');
-      const body = msg + (sign ? `\n\n${sign}` : '');
-      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (form.elements._honey.value) return;
+      button.disabled = true;
+      status.textContent = 'Sending…';
+      const data = Object.fromEntries(new FormData(form));
+      delete data._next;
+      try {
+        const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
+        form.reset();
+        status.textContent = 'Message sent. Thank you!';
+      } catch (err) {
+        status.innerHTML = 'Your message couldn\'t be sent. Please email me at <a href="mailto:sonara.aanal@gmail.com">sonara.aanal@gmail.com</a>.';
+      } finally {
+        button.disabled = false;
+      }
     });
   }
-})();
-
-// CV page: draw each page of the PDF so it shows on every browser, phones included
-(() => {
-  const box = document.getElementById('cv-pages');
-  if (!box) return;
-  const src = box.dataset.src;
-  const fail = () => {
-    box.innerHTML = `<p class="cv-status">The CV couldn't be shown here. <a href="${src}" target="_blank" rel="noopener">Open the PDF</a> instead.</p>`;
-  };
-  if (!window.pdfjsLib) { fail(); return; }
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
-  let doc;
-  const render = async () => {
-    const width = box.clientWidth;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const canvases = [];
-    for (let n = 1; n <= doc.numPages; n++) {
-      const page = await doc.getPage(n);
-      const base = page.getViewport({ scale: 1 });
-      const vp = page.getViewport({ scale: (width / base.width) * dpr });
-      const c = document.createElement('canvas');
-      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-      c.setAttribute('role', 'img');
-      c.setAttribute('aria-label', `CV page ${n} of ${doc.numPages}`);
-      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      canvases.push(c);
-    }
-    box.replaceChildren(...canvases);
-  };
-  pdfjsLib.getDocument(src).promise.then(d => { doc = d; return render(); }).catch(fail);
-  let last = box.clientWidth, t;
-  window.addEventListener('resize', () => {
-    clearTimeout(t);
-    t = setTimeout(() => { if (doc && Math.abs(box.clientWidth - last) > 40) { last = box.clientWidth; render(); } }, 250);
-  });
 })();
