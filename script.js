@@ -55,10 +55,11 @@
         if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
         form.reset();
         status.textContent = 'Message sent. Thank you!';
-      } catch (err) {
-        status.innerHTML = 'Your message couldn\'t be sent. Please email me at <a href="mailto:sonara.aanal@gmail.com">sonara.aanal@gmail.com</a>.';
-      } finally {
         button.disabled = false;
+      } catch (err) {
+        // The quick send didn't go through (for example, before the form is activated):
+        // send it the standard way, through FormSubmit's own page, which returns here afterwards.
+        HTMLFormElement.prototype.submit.call(form);
       }
     });
   }
