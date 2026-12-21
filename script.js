@@ -19,7 +19,7 @@
   window.addEventListener('hashchange', openTarget);
 })();
 
-// Contact page: copy the email address, and send the message form through FormSubmit
+// Contact page: copy the email address, and send the message form through Web3Forms
 (() => {
   const copy = document.getElementById('copy-email');
   if (copy) {
@@ -40,25 +40,26 @@
     if (location.hash === '#sent') status.textContent = 'Message sent. Thank you!';
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (form.elements._honey.value) return;
+      if (form.elements.botcheck.checked) return;
       button.disabled = true;
       status.textContent = 'Sending…';
       const data = Object.fromEntries(new FormData(form));
-      delete data._next;
+      delete data.redirect;
+      delete data.botcheck;
       try {
-        const res = await fetch(form.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), {
+        const res = await fetch(form.action, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify(data),
         });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
+        if (!res.ok || out.success !== true) throw new Error(out.message || res.status);
         form.reset();
         status.textContent = 'Message sent. Thank you!';
         button.disabled = false;
       } catch (err) {
-        // The quick send didn't go through (for example, before the form is activated):
-        // send it the standard way, through FormSubmit's own page, which returns here afterwards.
+        console.error('Contact form quick send failed:', err);
+        // The quick send didn't go through: send it the standard way, which returns here afterwards.
         HTMLFormElement.prototype.submit.call(form);
       }
     });

@@ -43,11 +43,12 @@
 
   <section aria-labelledby="c-message">
     <h2 id="c-message">Send a message</h2>
-    <form class="contact-form" id="contact-form" method="POST" action="https://formsubmit.co/sonara.aanal@gmail.com">
-      <input type="hidden" name="_subject" value="Website message">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_next" value="https://aanal2901.github.io/contact.html#sent">
-      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <form class="contact-form" id="contact-form" method="POST" action="https://api.web3forms.com/submit">
+      <input type="hidden" name="access_key" value="37fe5df0-e3b1-420f-9942-325f5b76be64">
+      <input type="hidden" name="subject" value="Website message">
+      <input type="hidden" name="from_name" value="aanal2901.github.io">
+      <input type="hidden" name="redirect" value="https://aanal2901.github.io/contact.html#sent">
+      <input type="checkbox" name="botcheck" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label>Your name
         <input name="name" type="text" autocomplete="name" required>
       </label>
